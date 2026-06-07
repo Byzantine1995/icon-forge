@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IconForge — Cold-Tone Icon Generator</title>
+<style>
+/* ===== CSS Variables & Theme ===== */
+:root {
+  --bg-primary: #0f1123;
+  --bg-secondary: #161830;
+  --bg-tertiary: #1c1f3a;
+  --bg-card: #1e2247;
+  --bg-card-hover: #252954;
+  --bg-input: #131530;
+  --border: #2a2f55;
+  --border-active: #4a5bc0;
+  --text-primary: #e8eaf0;
+  --text-secondary: #9da4c0;
+  --text-muted: #6b7196;
+  --accent: #5b7fff;
+  --accent-soft: #3d52c8;
+  --accent-glow: rgba(91, 127, 255, 0.15);
+  --teal: #3db8b0;
+  --teal-soft: #2d8a84;
+  --purple: #7c5ce7;
+  --purple-soft: #5e3fc8;
+  --slate: #6b7db3;
+  --ice: #8ecae6;
+  --success: #3db87a;
+  --danger: #e0556a;
+  --warning: #c8a43d;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 20px rgba(0,0,0,0.4);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.5);
+  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', monospace;
+  --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== Scrollbar ===== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ===== Layout ===== */
+.app-shell {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ===== Sidebar ===== */
+.sidebar {
+  width: 300px;
+  min-width: 300px;
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  z-index: 10;
+}
+
+.sidebar-header {
+  padding: 24px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.sidebar-logo svg { width: 28px; height: 28px; }
+
+.sidebar-logo h1 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  background: linear-gradient(135deg, var(--accent), var(--teal));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.sidebar-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-left: 38px;
+}
+
+.sidebar-section {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-section-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sidebar-section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* Search */
+.search-wrap {
+  position: relative;
+}
+
+.search-input {
+  width: 100%;
+  padding: 10px 12px 10px 36px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-family: var(--font-sans);
+  transition: var(--transition);
+  outline: none;
+}
+
+.search-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+
+.search-input::placeholder { color: var(--text-muted); }
+
+.search-icon {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* Category filters */
+.category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.category-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  user-select: none;
+}
+
+.category-item:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+
+.category-item.active {
+  background: var(--accent-glow);
+  color: var(--accent);
+}
+
+.category-checkbox {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+
+.category-item.active .category-checkbox {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.category-checkbox svg { width: 10px; height: 10px; opacity: 0; transition: var(--transition); }
+.category-item.active .category-checkbox svg { opacity: 1; }
+
+.category-count {
+  margin-left: auto;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  background: var(--bg-tertiary);
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.category-item.active .category-count {
+  background: var(--accent-glow);
+  color: var(--accent);
+}
+
+/* Type filter */
+.type-filter-group {
+  display: flex;
+  gap: 8px;
+}
+
+.type-chip {
+  flex: 1;
+  padding: 8px;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: var(--transition);
+  user-select: none;
+  color: var(--text-secondary);
+}
+
+.type-chip:hover { background: var(--bg-tertiary); }
+
+.type-chip.active {
+  background: var(--accent-glow);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ===== Main Content ===== */
+.main-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Toolbar */
+.toolbar {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--bg-secondary);
+}
+
+.toolbar-stats {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.toolbar-stats strong { color: var(--text-primary); font-weight: 700; }
+
+.toolbar-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+}
+
+.toolbar-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+
+.btn {
+  padding: 9px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  transition: var(--transition);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.btn:hover { background: var(--bg-card-hover); border-color: var(--text-muted); }
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover { background: var(--accent-soft); border-color: var(--accent-soft); }
+
+.btn-outline {
+  background: transparent;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-outline:hover { background: var(--accent-glow); }
+
+.btn-sm { padding: 6px 12px; font-size: 0.78rem; }
+.btn-xs { padding: 4px 10px; font-size: 0.72rem; border-radius: 4px; }
+
+/* Icon Grid */
+.icon-grid-wrap {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px;
+}
+
+.icon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 12px;
+}
+
+/* Icon Card */
+.icon-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px 12px 12px;
+  cursor: pointer;
+  transition: var(--transition);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  user-select: none;
+}
+
+.icon-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--text-muted);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.icon-card.selected {
+  border-color: var(--accent);
+  background: var(--accent-glow);
+  box-shadow: 0 0 0 2px var(--accent-glow);
+}
+
+.icon-card .select-indicator {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--border);
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  background: var(--bg-card);
+}
+
+.icon-card.selected .select-indicator {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.icon-card.selected .select-indicator::after {
+  content: '';
+  width: 5px;
+  height: 9px;
+  border: solid #fff;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translateY(-1px);
+}
+
+.icon-preview {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-preview svg {
+  width: 44px;
+  height: 44px;
+}
+
+.icon-name {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  text-align: center;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+.icon-type-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 3px;
+}
+
+.badge-standard { background: var(--slate); color: #fff; opacity: 0.7; }
+.badge-creative { background: var(--purple); color: #fff; opacity: 0.8; }
+
+/* Empty state */
+.empty-state {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 20px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.empty-state svg { width: 64px; height: 64px; margin-bottom: 16px; opacity: 0.4; }
+.empty-state h3 { font-size: 1.1rem; margin-bottom: 4px; color: var(--text-secondary); }
+.empty-state p { font-size: 0.85rem; }
+
+/* ===== Export Modal ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.modal {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  width: 90%;
+  max-width: 520px;
+  box-shadow: var(--shadow-lg);
+}
+
+.modal h3 {
+  font-size: 1.15rem;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.modal-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.modal-row label {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  min-width: 80px;
+}
+
+.modal-row input {
+  flex: 1;
+  padding: 9px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  outline: none;
+  transition: var(--transition);
+}
+
+.modal-row input:focus {
+  border-color: var(--accent);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+/* Toast */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.toast {
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+  animation: slideIn 0.3s ease;
+  box-shadow: var(--shadow-md);
+}
+
+.toast-success { background: var(--success); color: #fff; }
+.toast-error { background: var(--danger); color: #fff; }
+.toast-info { background: var(--accent); color: #fff; }
+
+@keyframes slideIn {
+  from { transform: translateX(120%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .app-shell { flex-direction: column; }
+  .sidebar {
+    width: 100%;
+    min-width: 100%;
+    max-height: 40vh;
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+  .icon-grid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 8px;
+  }
+  .toolbar { flex-wrap: wrap; gap: 10px; }
+  .toolbar-actions { margin-left: 0; }
+}
+
+/* Creative marker pulse */
+@keyframes creativePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(124, 92, 231, 0.3); }
+  50% { box-shadow: 0 0 0 4px rgba(124, 92, 231, 0); }
+}
+
+.icon-card.type-creative { border-left: 3px solid var(--purple-soft); }
+.icon-card.type-standard { border-left: 3px solid var(--slate); }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- ===== Sidebar ===== -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">
+        <svg viewBox="0 0 28 28" fill="none">
+          <rect x="2" y="2" width="24" height="24" rx="6" stroke="url(#lg)" stroke-width="2.5"/>
+          <circle cx="14" cy="14" r="5" fill="url(#lg)"/>
+          <path d="M14 2v6M14 20v6M2 14h6M20 14h6" stroke="url(#lg)" stroke-width="1.5" opacity="0.5"/>
+          <defs><linearGradient id="lg" x1="0" y1="0" x2="28" y2="28"><stop stop-color="#5b7fff"/><stop offset="1" stop-color="#3db8b0"/></linearGradient></defs>
+        </svg>
+        <h1>IconForge</h1>
+      </div>
+      <p class="sidebar-subtitle">Cold-Tone Vector Icon Generator</p>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="search-wrap">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input class="search-input" type="text" id="searchInput" placeholder="Search icons...">
+      </div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Categories</div>
+      <div class="category-list" id="categoryList"></div>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Icon Type</div>
+      <div class="type-filter-group" id="typeFilter">
+        <div class="type-chip active" data-type="all">All</div>
+        <div class="type-chip" data-type="standard">Standard</div>
+        <div class="type-chip" data-type="creative">Creative</div>
+      </div>
+    </div>
+
+    <div class="sidebar-section" style="margin-top: auto;">
+      <div class="sidebar-section-title">About</div>
+      <p style="font-size:0.78rem;color:var(--text-muted);line-height:1.5;">
+        IconForge generates cold-tone SVG icons with a European/American aesthetic.
+        50% standard functional icons, 50% creative abstract forms.
+        Select icons and export as SVG files.
+      </p>
+    </div>
+  </aside>
+
+  <!-- ===== Main Content ===== -->
+  <main class="main-content">
+    <div class="toolbar">
+      <div class="toolbar-stats">
+        <span>Showing <strong id="shownCount">0</strong> icons</span>
+        <div class="toolbar-divider"></div>
+        <span><strong id="selectedCount">0</strong> selected</span>
+      </div>
+      <div class="toolbar-actions">
+        <button class="btn btn-sm" id="btnSelectAll">Select All</button>
+        <button class="btn btn-sm" id="btnDeselectAll">Deselect</button>
+        <button class="btn btn-primary btn-sm" id="btnExport">⬇ Export Selected</button>
+      </div>
+    </div>
+
+    <div class="icon-grid-wrap">
+      <div class="icon-grid" id="iconGrid"></div>
+    </div>
+  </main>
+</div>
+
+<!-- Export Modal -->
+<div class="modal-overlay" id="exportModal">
+  <div class="modal">
+    <h3>⬇ Export SVG Icons</h3>
+    <div class="modal-row">
+      <label>Count</label>
+      <span style="color:var(--text-primary);font-weight:700;" id="exportCount">0 icons</span>
+    </div>
+    <div class="modal-row">
+      <label>Save to</label>
+      <input type="text" id="exportPath" placeholder="e.g. C:/Users/jaywo/Desktop/icons">
+    </div>
+    <div class="modal-row">
+      <label>Prefix</label>
+      <input type="text" id="exportPrefix" placeholder="icon-" value="icon-">
+    </div>
+    <p style="font-size:0.75rem;color:var(--text-muted);margin-top:8px;">
+      Each icon will be saved as an individual .svg file. Due to browser security,
+      files will download to your default download location. Use the prefix to organize.
+    </p>
+    <div class="modal-actions">
+      <button class="btn" id="btnModalCancel">Cancel</button>
+      <button class="btn btn-primary" id="btnModalExport">Download All</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ============================================================
+// ICON GENERATORS
+// Each generator returns inner SVG markup (paths, circles, etc.)
+// ============================================================
+
+const ICON_SIZE = 44;
+const STROKE_WIDTH = 2;
+const COLD_PALETTE = {
+  primary: '#5b7fff',
+  secondary: '#3db8b0',
+  tertiary: '#7c5ce7',
+  quaternary: '#8ecae6',
+  stroke: '#c8d0e0',
+  fill: 'none',
+  dim: '#6b7db3',
+};
+
+// Helper: create standard stroke attributes
+function SA(color) {
+  return `fill="none" stroke="${color || COLD_PALETTE.stroke}" stroke-width="${STROKE_WIDTH}" stroke-linecap="round" stroke-linejoin="round"`;
+}
+
+// Helper: wrap icon content in SVG
+function wrapSvg(inner, vb) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${ICON_SIZE}" height="${ICON_SIZE}" viewBox="${vb || '0 0 24 24'}" fill="none">${inner}</svg>`;
+}
+
+// ===== STANDARD ICONS =====
+
+function icon_arrow_right() {
+  return wrapSvg(`<path d="M5 12h14M12 5l7 7-7 7" ${SA()}/>`);
+}
+
+function icon_arrow_left() {
+  return wrapSvg(`<path d="M19 12H5M12 19l-7-7 7-7" ${SA()}/>`);
+}
+
+function icon_arrow_up() {
+  return wrapSvg(`<path d="M12 19V5M5 12l7-7 7 7" ${SA()}/>`);
+}
+
+function icon_arrow_down() {
+  return wrapSvg(`<path d="M12 5v14M19 12l-7 7-7-7" ${SA()}/>`);
+}
+
+function icon_chevron_right() {
+  return wrapSvg(`<path d="m9 18 6-6-6-6" ${SA()}/>`);
+}
+
+function icon_chevron_down() {
+  return wrapSvg(`<path d="m6 9 6 6 6-6" ${SA()}/>`);
+}
+
+function icon_home() {
+  return wrapSvg(`<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" ${SA()}/><polyline points="9 22 9 12 15 12 15 22" ${SA()}/>`);
+}
+
+function icon_menu() {
+  return wrapSvg(`<line x1="4" y1="6" x2="20" y2="6" ${SA()}/><line x1="4" y1="12" x2="20" y2="12" ${SA()}/><line x1="4" y1="18" x2="20" y2="18" ${SA()}/>`);
+}
+
+function icon_close() {
+  return wrapSvg(`<path d="M18 6 6 18M6 6l12 12" ${SA()}/>`);
+}
+
+function icon_plus() {
+  return wrapSvg(`<path d="M12 5v14M5 12h14" ${SA()}/>`);
+}
+
+function icon_minus() {
+  return wrapSvg(`<path d="M5 12h14" ${SA()}/>`);
+}
+
+function icon_check() {
+  return wrapSvg(`<polyline points="20 6 9 17 4 12" ${SA()}/>`);
+}
+
+function icon_edit() {
+  return wrapSvg(`<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" ${SA()}/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" ${SA()}/>`);
+}
+
+function icon_delete() {
+  return wrapSvg(`<polyline points="3 6 5 6 21 6" ${SA()}/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" ${SA()}/>`);
+}
+
+function icon_search() {
+  return wrapSvg(`<circle cx="11" cy="11" r="8" ${SA()}/><path d="m21 21-4.35-4.35" ${SA()}/>`);
+}
+
+function icon_mail() {
+  return wrapSvg(`<rect x="2" y="4" width="20" height="16" rx="2" ${SA()}/><path d="m22 4-10 8L2 4" ${SA()}/>`);
+}
+
+function icon_chat() {
+  return wrapSvg(`<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" ${SA()}/>`);
+}
+
+function icon_bell() {
+  return wrapSvg(`<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" ${SA()}/><path d="M13.73 21a2 2 0 0 1-3.46 0" ${SA()}/>`);
+}
+
+function icon_user() {
+  return wrapSvg(`<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" ${SA()}/><circle cx="12" cy="7" r="4" ${SA()}/>`);
+}
+
+function icon_settings() {
+  return wrapSvg(`<circle cx="12" cy="12" r="3" ${SA()}/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" ${SA()}/>`);
+}
+
+function icon_lock() {
+  return wrapSvg(`<rect x="3" y="11" width="18" height="11" rx="2" ${SA()}/><path d="M7 11V7a5 5 0 0 1 10 0v4" ${SA()}/>`);
+}
+
+function icon_calendar() {
+  return wrapSvg(`<rect x="3" y="4" width="18" height="18" rx="2" ${SA()}/><path d="M16 2v4M8 2v4M3 10h18" ${SA()}/>`);
+}
+
+function icon_clock() {
+  return wrapSvg(`<circle cx="12" cy="12" r="10" ${SA()}/><polyline points="12 6 12 12 16 14" ${SA()}/>`);
+}
+
+function icon_document() {
+  return wrapSvg(`<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" ${SA()}/><polyline points="14 2 14 8 20 8" ${SA()}/><line x1="8" y1="13" x2="16" y2="13" ${SA()}/><line x1="8" y1="17" x2="16" y2="17" ${SA()}/>`);
+}
+
+function icon_folder() {
+  return wrapSvg(`<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" ${SA()}/>`);
+}
+
+function icon_download() {
+  return wrapSvg(`<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" ${SA()}/><polyline points="7 10 12 15 17 10" ${SA()}/><line x1="12" y1="15" x2="12" y2="3" ${SA()}/>`);
+}
+
+function icon_upload() {
+  return wrapSvg(`<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" ${SA()}/><polyline points="17 8 12 3 7 8" ${SA()}/><line x1="12" y1="3" x2="12" y2="15" ${SA()}/>`);
+}
+
+function icon_share() {
+  return wrapSvg(`<circle cx="18" cy="5" r="3" ${SA()}/><circle cx="6" cy="12" r="3" ${SA()}/><circle cx="18" cy="19" r="3" ${SA()}/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49" ${SA()}/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49" ${SA()}/>`);
+}
+
+function icon_bookmark() {
+  return wrapSvg(`<path d="m19 21-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" ${SA()}/>`);
+}
+
+function icon_heart() {
+  return wrapSvg(`<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" ${SA()}/>`);
+}
+
+function icon_star() {
+  return wrapSvg(`<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" ${SA()}/>`);
+}
+
+function icon_camera() {
+  return wrapSvg(`<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" ${SA()}/><circle cx="12" cy="13" r="4" ${SA()}/>`);
+}
+
+function icon_video() {
+  return wrapSvg(`<polygon points="23 7 16 12 23 17 23 7" ${SA()}/><rect x="1" y="5" width="15" height="14" rx="2" ${SA()}/>`);
+}
+
+function icon_music() {
+  return wrapSvg(`<path d="M9 18V5l12-2v13" ${SA()}/><circle cx="6" cy="18" r="3" ${SA()}/><circle cx="18" cy="16" r="3" ${SA()}/>`);
+}
+
+function icon_wifi() {
+  return wrapSvg(`<path d="M5 12.55a11 11 0 0 1 14.08 0" ${SA()}/><path d="M1.42 9a16 16 0 0 1 21.16 0" ${SA()}/><path d="M8.53 16.11a6 6 0 0 1 6.95 0" ${SA()}/><circle cx="12" cy="20" r="1" fill="${COLD_PALETTE.stroke}"/>`);
+}
+
+function icon_bluetooth() {
+  return wrapSvg(`<polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5" ${SA()}/>`);
+}
+
+function icon_battery() {
+  return wrapSvg(`<rect x="1" y="6" width="18" height="12" rx="2" ${SA()}/><line x1="23" y1="10" x2="23" y2="14" ${SA()}/><line x1="7" y1="10" x2="7" y2="14" ${SA()}/><line x1="11" y1="10" x2="11" y2="14" ${SA()}/><line x1="15" y1="10" x2="15" y2="14" ${SA()}/>`);
+}
+
+function icon_cloud() {
+  return wrapSvg(`<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z" ${SA()}/>`);
+}
+
+function icon_database() {
+  return wrapSvg(`<ellipse cx="12" cy="5" rx="9" ry="3" ${SA()}/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" ${SA()}/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" ${SA()}/>`);
+}
+
+function icon_code() {
+  return wrapSvg(`<polyline points="16 18 22 12 16 6" ${SA()}/><polyline points="8 6 2 12 8 18" ${SA()}/>`);
+}
+
+function icon_link() {
+  return wrapSvg(`<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" ${SA()}/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" ${SA()}/>`);
+}
+
+function icon_filter() {
+  return wrapSvg(`<polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" ${SA()}/>`);
+}
+
+function icon_grid() {
+  return wrapSvg(`<rect x="3" y="3" width="7" height="7" rx="1" ${SA()}/><rect x="14" y="3" width="7" height="7" rx="1" ${SA()}/><rect x="3" y="14" width="7" height="7" rx="1" ${SA()}/><rect x="14" y="14" width="7" height="7" rx="1" ${SA()}/>`);
+}
+
+function icon_list() {
+  return wrapSvg(`<line x1="8" y1="6" x2="21" y2="6" ${SA()}/><line x1="8" y1="12" x2="21" y2="12" ${SA()}/><line x1="8" y1="18" x2="21" y2="18" ${SA()}/><circle cx="4" cy="6" r="1" fill="${COLD_PALETTE.stroke}"/><circle cx="4" cy="12" r="1" fill="${COLD_PALETTE.stroke}"/><circle cx="4" cy="18" r="1" fill="${COLD_PALETTE.stroke}"/>`);
+}
+
+function icon_globe() {
+  return wrapSvg(`<circle cx="12" cy="12" r="10" ${SA()}/><line x1="2" y1="12" x2="22" y2="12" ${SA()}/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" ${SA()}/>`);
+}
+
+function icon_play() {
+  return wrapSvg(`<polygon points="5 3 19 12 5 21 5 3" fill="${COLD_PALETTE.stroke}" stroke="none"/>`);
+}
+
+function icon_pause() {
+  return wrapSvg(`<rect x="6" y="4" width="4" height="16" rx="1" fill="${COLD_PALETTE.stroke}" stroke="none"/><rect x="14" y="4" width="4" height="16" rx="1" fill="${COLD_PALETTE.stroke}" stroke="none"/>`);
+}
+
+function icon_refresh() {
+  return wrapSvg(`<polyline points="23 4 23 10 17 10" ${SA()}/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" ${SA()}/>`);
+}
+
+function icon_shield() {
+  return wrapSvg(`<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" ${SA()}/><polyline points="9 12 11 14 15 10" ${SA()}/>`);
+}
+
+function icon_tag() {
+  return wrapSvg(`<path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" ${SA()}/><line x1="7" y1="7" x2="7.01" y2="7" stroke="${COLD_PALETTE.stroke}" stroke-width="3" stroke-linecap="round"/>`);
+}
+
+function icon_pin() {
+  return wrapSvg(`<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" ${SA()}/><circle cx="12" cy="10" r="3" ${SA()}/>`);
+}
+
+function icon_power() {
+  return wrapSvg(`<path d="M18.36 6.64a9 9 0 1 1-12.73 0" ${SA()}/><line x1="12" y1="2" x2="12" y2="12" ${SA()}/>`);
+}
+
+function icon_copy() {
+  return wrapSvg(`<rect x="9" y="9" width="13" height="13" rx="2" ${SA()}/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" ${SA()}/>`);
+}
+
+function icon_sliders() {
+  return wrapSvg(`<line x1="4" y1="21" x2="4" y2="14" ${SA()}/><line x1="4" y1="10" x2="4" y2="3" ${SA()}/><line x1="12" y1="21" x2="12" y2="12" ${SA()}/><line x1="12" y1="8" x2="12" y2="3" ${SA()}/><line x1="20" y1="21" x2="20" y2="16" ${SA()}/><line x1="20" y1="12" x2="20" y2="3" ${SA()}/><circle cx="4" cy="12" r="2" ${SA()}/><circle cx="12" cy="10" r="2" ${SA()}/><circle cx="20" cy="14" r="2" ${SA()}/>`);
+}
+
+function icon_save() {
+  return wrapSvg(`<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" ${SA()}/><polyline points="17 21 17 13 7 13 7 21" ${SA()}/><polyline points="7 3 7 8 15 8" ${SA()}/>`);
+}
+
+function icon_cart() {
+  return wrapSvg(`<circle cx="9.5" cy="20.5" r="1.5" fill="${COLD_PALETTE.stroke}"/><circle cx="18.5" cy="20.5" r="1.5" fill="${COLD_PALETTE.stroke}"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" ${SA()}/>`);
+}
+
+function icon_phone() {
+  return wrapSvg(`<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.08 2h3a2 2 0 0 1 2 1.72c.127.96.362 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.338 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" ${SA()}/>`);
+}
+
+// ===== CREATIVE ICONS =====
+
+function icon_dimensional_cube() {
+  return wrapSvg(`<polygon points="12 1 22 7 22 17 12 23 2 17 2 7" ${SA(COLD_PALETTE.primary)} stroke-width="1.8"/><polyline points="12 12 22 7" ${SA(COLD_PALETTE.secondary)} stroke-width="1.2"/><polyline points="12 12 2 7" ${SA(COLD_PALETTE.secondary)} stroke-width="1.2"/><line x1="12" y1="12" x2="12" y2="23" ${SA(COLD_PALETTE.tertiary)} stroke-width="1.2"/>`);
+}
+
+function icon_geometric_flower() {
+  return wrapSvg(`<g transform="translate(12,12)">${[0,60,120,180,240,300].map(a => `<ellipse cx="0" cy="-7" rx="2.5" ry="6" transform="rotate(${a})" ${SA(COLD_PALETTE.primary)} stroke-width="1.5"/>`).join('')}<circle cx="0" cy="0" r="3" fill="${COLD_PALETTE.secondary}" opacity="0.6"/></g>`);
+}
+
+function icon_wave_flow() {
+  return wrapSvg(`<path d="M2 16c3-4 5-4 8 0s5 4 8 0 5-4 4 0" ${SA(COLD_PALETTE.primary)} stroke-width="2"/><path d="M2 12c3 4 5 4 8 0s5-4 8 0 5 4 4 0" opacity="0.5" ${SA(COLD_PALETTE.secondary)} stroke-width="1.5"/>`);
+}
+
+function icon_constellation() {
+  return wrapSvg(`<circle cx="4" cy="6" r="2" fill="${COLD_PALETTE.primary}"/><circle cx="20" cy="5" r="1.8" fill="${COLD_PALETTE.secondary}"/><circle cx="18" cy="18" r="2.2" fill="${COLD_PALETTE.tertiary}"/><circle cx="6" cy="19" r="1.5" fill="${COLD_PALETTE.quaternary}"/><circle cx="12" cy="10" r="1.6" fill="${COLD_PALETTE.primary}" opacity="0.7"/><circle cx="15" cy="14" r="1" fill="${COLD_PALETTE.secondary}" opacity="0.8"/><line x1="4" y1="6" x2="12" y2="10" ${SA(COLD_PALETTE.dim)} stroke-width="1"/><line x1="12" y1="10" x2="20" y2="5" ${SA(COLD_PALETTE.dim)} stroke-width="1"/><line x1="12" y1="10" x2="18" y2="18" ${SA(COLD_PALETTE.dim)} stroke-width="1"/><line x1="12" y1="10" x2="15" y2="14" ${SA(COLD_PALETTE.dim)} stroke-width="1"/><line x1="18" y1="18" x2="6" y2="19" ${SA(COLD_PALETTE.dim)} stroke-width="1"/><line x1="15" y1="14" x2="18" y2="18" ${SA(COLD_PALETTE.dim)} stroke-width="1"/>`);
+}
+
+function icon_hex_grid() {
+  const hexes = [];
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 3; col++) {
+      const cx = 7 + col * 6 + (row % 2) * 3;
+      const cy = 5 + row * 7;
+      hexes.push(`<polygon points="${cx},${cy-3} ${cx+3},${cy-1.5} ${cx+3},${cy+1.5} ${cx},${cy+3} ${cx-3},${cy+1.5} ${cx-3},${cy-1.5}" ${SA(col === 1 && row === 1 ? COLD_PALETTE.primary : COLD_PALETTE.dim)} stroke-width="1.2" opacity="${col === 1 && row === 1 ? 1 : 0.4}"/>`);
+    }
+  }
+  return wrapSvg(hexes.join(''));
+}
+
+function icon_abstract_ribbon() {
+  return wrapSvg(`<path d="M4 20c4-8 4-16 8-16s4 8 8 16" ${SA(COLD_PALETTE.primary)} stroke-width="1.8"/><path d="M6 20c3-8 3-13 6-13s3 5 6 13" ${SA(COLD_PALETTE.secondary)} stroke-width="1.3" opacity="0.6"/>`);
+}
+
+function icon_moebius() {
+  return wrapSvg(`<path d="M12 4C8 4 4 8 4 12s4 8 8 8 8-4 8-8-4-8-8-8" ${SA(COLD_PALETTE.primary)} stroke-width="1.8"/><path d="M12 4c4 3 8 8 4 14" ${SA(COLD_PALETTE.secondary)} stroke-width="1.3"/><path d="M16 18c-2-4-6-6-10-4" ${SA(COLD_PALETTE.tertiary)} stroke-width="1.2" opacity="0.7"/>`);
+}
+
+function icon_arch_form() {
+  return wrapSvg(`<path d="M3 21V9a9 9 0 0 1 18 0v12" ${SA(COLD_PALETTE.primary)} stroke-width="2"/><path d="M7 21V9a5 5 0 0 1 10 0v12" ${SA(COLD_PALETTE.secondary)} stroke-width="1.5" opacity="0.6"/><line x1="3" y1="21" x2="21" y2="21" ${SA(COLD_PALETTE.dim)} stroke-width="1"/>`);
+}
+
+function icon_intersect_circles() {
+  return wrapSvg(`<circle cx="9" cy="12" r="7" ${SA(COLD_PALETTE.primary)} stroke-width="1.5"/><circle cx="15" cy="12" r="7" ${SA(COLD_PALETTE.secondary)} stroke-width="1.5"/><circle cx="12" cy="10" r="2.5" fill="${COLD_PALETTE.tertiary}" opacity="0.6"/>`);
+}
+
+function icon_spiral() {
+  return wrapSvg(`<path d="M12 12c0-3 1.5-4.5 4.5-4.5S21 8.5 21 12s-2 5-5 5-6-2-6-6 2.5-6.5 6.5-6.5 8 3 8 8" ${SA(COLD_PALETTE.primary)} stroke-width="1.8"/>`);
+}
+
+function icon_prism() {
+  return wrapSvg(`<polygon points="12,2 22,8 22,18 12,22 2,18 2,8" ${SA(COLD_PALETTE.primary)} stroke-width="1.5"/><polygon points="12,2 12,22 22,18 22,8" ${SA(COLD_PALETTE.secondary)} stroke-width="1.2" opacity="0.5"/><line x1="12" y1="2" x2="2" y2="8" ${SA(COLD_PALETTE.dim)} stroke-width="1" opacity="0.4"/>`);
+}
+
+function icon_diamond_facets() {
+  return wrapSvg(`<polygon points="12,1 23,12 12,23 1,12" ${SA(COLD_PALETTE.primary)} stroke-width="1.8"/><polygon points="12,1 12,12 23,12" ${SA(COLD_PALETTE.secondary)} stroke-width="1.2" opacity="0.5"/><polygon points="12,1 1,12 12,12" ${SA(COLD_PALETTE.tertiary)} stroke-width="1" opacity="0.3"/><polygon points="12,23 12,12 23,12" ${SA(COLD_PALETTE.dim)} stroke-width="0.8" opacity="0.3"/>`);
+}
+
+function icon_organic_blob() {
+  return wrapSvg(`<path d="M12 2C8 1 3 4 3 9c0 5 3 8 7 9-1 4 2 6 5 5 3-1 5-4 5-7 0-3-1-6-3-8-2-3-4-6-5-6z" ${SA(COLD_PALETTE.primary)} stroke-width="1.8"/><circle cx="9" cy="8" r="1.5" fill="${COLD_PALETTE.secondary}" opacity="0.5"/>`);
+}
+
+function icon_network_nodes() {
+  const nodes = [[6,4],[12,3],[18,4],[4,10],[12,9],[20,10],[6,17],[12,18],[18,16],[12,12]];
+  const edges = [[0,3],[0,4],[1,3],[1,4],[1,6],[2,4],[2,5],[3,6],[3,7],[4,6],[4,7],[4,8],[5,7],[5,8],[4,9],[7,9]];
+  return wrapSvg(
+    edges.map(([a,b]) => `<line x1="${nodes[a][0]}" y1="${nodes[a][1]}" x2="${nodes[b][0]}" y2="${nodes[b][1]}" ${SA(COLD_PALETTE.dim)} stroke-width="0.8" opacity="0.4"/>`).join('') +
+    nodes.map(([x,y],i) => `<circle cx="${x}" cy="${y}" r="${i===9?2.5:1.8}" fill="${i===4?COLD_PALETTE.primary:i===9?COLD_PALETTE.secondary:COLD_PALETTE.tertiary}" opacity="${i===4||i===9?0.9:0.5}"/>`).join('')
+  );
+}
+
+function icon_fractured_polygon() {
+  return wrapSvg(`<polygon points="12,2 22,10 19,21 5,21 2,10" ${SA(COLD_PALETTE.primary)} stroke-width="1.5"/><line x1="12" y1="2" x2="5" y2="21" ${SA(COLD_PALETTE.secondary)} stroke-width="1" opacity="0.5"/><line x1="22" y1="10" x2="12" y2="14" ${SA(COLD_PALETTE.tertiary)} stroke-width="1" opacity="0.5"/><line x1="2" y1="10" x2="19" y2="21" ${SA(COLD_PALETTE.dim)} stroke-width="0.8" opacity="0.4"/>`);
+}
+
+function icon_quarter_circles() {
+  const arcs = [
+    `<path d="M12 12v-10a10 10 0 0 1 10 10z" fill="${COLD_PALETTE.primary}" opacity="0.3" stroke="none"/>`,
+    `<path d="M12 12v10a10 10 0 0 1-10-10z" fill="${COLD_PALETTE.secondary}" opacity="0.25" stroke="none"/>`,
+    `<path d="M12 12h-10a10 10 0 0 1 10-10z" fill="${COLD_PALETTE.tertiary}" opacity="0.3" stroke="none"/>`,
+    `<path d="M12 12h10a10 10 0 0 1-10 10z" fill="${COLD_PALETTE.quaternary}" opacity="0.25" stroke="none"/>`,
+    `<circle cx="12" cy="12" r="10" ${SA(COLD_PALETTE.stroke)} stroke-width="1"/>`
+  ];
+  return wrapSvg(arcs.join(''));
+}
+
+function icon_staggered_bars() {
+  const bars = [];
+  for (let i = 0; i < 7; i++) {
+    const x = 3 + i * 2.8;
+    const h = 6 + Math.abs(i - 3) * 4;
+    const y = 22 - h;
+    bars.push(`<rect x="${x}" y="${y}" width="2" height="${h}" rx="1" fill="${i===3?COLD_PALETTE.primary:COLD_PALETTE.dim}" opacity="${i===3?1:0.3 + Math.abs(i-3)*0.1}"/>`);
+  }
+  return wrapSvg(bars.join(''));
+}
+
+function icon_flowing_curve() {
+  return wrapSvg(`<path d="M2 20C6 16 8 8 12 6s6 10 10 8" ${SA(COLD_PALETTE.primary)} stroke-width="2"/><path d="M2 20c4 0 6-6 10-6s5 6 10 4" ${SA(COLD_PALETTE.secondary)} stroke-width="1.5" opacity="0.5"/><circle cx="12" cy="6" r="2.5" fill="${COLD_PALETTE.tertiary}" opacity="0.6"/>`);
+}
+
+function icon_radial_spokes() {
+  const spokes = [];
+  for (let i = 0; i < 12; i++) {
+    const angle = (i * 30) * Math.PI / 180;
+    const r1 = i % 3 === 0 ? 3 : 6;
+    const r2 = i % 3 === 0 ? 8 : 9;
+    spokes.push(`<line x1="${12 + r1 * Math.cos(angle)}" y1="${12 + r1 * Math.sin(angle)}" x2="${12 + r2 * Math.cos(angle)}" y2="${12 + r2 * Math.sin(angle)}" ${SA(i%3===0?COLD_PALETTE.primary:COLD_PALETTE.dim)} stroke-width="${i%3===0?1.8:0.8}"/>`);
+  }
+  spokes.push(`<circle cx="12" cy="12" r="3" fill="${COLD_PALETTE.secondary}" opacity="0.5"/>`);
+  return wrapSvg(spokes.join(''));
+}
+
+function icon_overlap_squares() {
+  return wrapSvg(`<rect x="3" y="5" width="12" height="12" rx="2" transform="rotate(-15 9 11)" ${SA(COLD_PALETTE.primary)} stroke-width="1.5" opacity="0.8"/><rect x="9" y="7" width="12" height="12" rx="2" transform="rotate(15 15 13)" ${SA(COLD_PALETTE.secondary)} stroke-width="1.5" opacity="0.7"/>`);
+}
+
+function icon_thread_needle() {
+  return wrapSvg(`<path d="M20 4C16 8 8 12 4 18c-1 1.5-1 3 1 3s3-.5 5-3c1.5-2 2-5 8-10" ${SA(COLD_PALETTE.primary)} stroke-width="1.8"/><circle cx="4" cy="18" r="1.5" fill="${COLD_PALETTE.secondary}"/>`);
+}
+
+function icon_echo_rings() {
+  return wrapSvg(`<circle cx="12" cy="12" r="3" fill="${COLD_PALETTE.primary}" opacity="0.7"/><circle cx="12" cy="12" r="6" ${SA(COLD_PALETTE.primary)} stroke-width="1.2" opacity="0.6"/><circle cx="12" cy="12" r="9" ${SA(COLD_PALETTE.secondary)} stroke-width="1" opacity="0.4"/><circle cx="12" cy="12" r="11" ${SA(COLD_PALETTE.tertiary)} stroke-width="0.6" opacity="0.2"/>`);
+}
+
+function icon_stepped_pyramid() {
+  return wrapSvg(`<rect x="9" y="2" width="6" height="4" rx="0.5" ${SA(COLD_PALETTE.primary)} stroke-width="1.3"/><rect x="6" y="7" width="12" height="4" rx="0.5" ${SA(COLD_PALETTE.secondary)} stroke-width="1.3" opacity="0.8"/><rect x="3" y="12" width="18" height="4" rx="0.5" ${SA(COLD_PALETTE.tertiary)} stroke-width="1.3" opacity="0.7"/><rect x="0" y="17" width="24" height="5" rx="0.5" ${SA(COLD_PALETTE.dim)} stroke-width="1.3" opacity="0.6"/>`);
+}
+
+function icon_droplet_split() {
+  return wrapSvg(`<path d="M12 2C8 6 4 9 4 13c0 4 3.5 7 8 7 1 0 2 0 3-.5" ${SA(COLD_PALETTE.primary)} stroke-width="1.8"/><circle cx="16" cy="17" r="3" ${SA(COLD_PALETTE.secondary)} stroke-width="1.3"/><circle cx="20" cy="19" r="2" ${SA(COLD_PALETTE.tertiary)} stroke-width="1"/>`);
+}
+
+function icon_knot() {
+  return wrapSvg(`<path d="M6 6c3 3 3 5 0 8s-3 5 0 8M18 6c-3 3-3 5 0 8s3 5 0 8" ${SA(COLD_PALETTE.primary)} stroke-width="1.8"/><path d="M18 6c-3 3 0 6 0 8s-3 5-6 4" ${SA(COLD_PALETTE.secondary)} stroke-width="1.3"/><circle cx="12" cy="12" r="2" fill="${COLD_PALETTE.tertiary}" opacity="0.5"/>`);
+}
+
+function icon_arrow_cluster() {
+  return wrapSvg(`<path d="M12 2v6M12 16v6M2 12h6M16 12h6M7.5 7.5l9 9M16.5 7.5l-9 9" ${SA(COLD_PALETTE.primary)} stroke-width="1.5"/><polygon points="12,1 10,5 14,5" fill="${COLD_PALETTE.secondary}"/><polygon points="12,23 10,19 14,19" fill="${COLD_PALETTE.secondary}"/><polygon points="1,12 5,10 5,14" fill="${COLD_PALETTE.tertiary}"/><polygon points="23,12 19,10 19,14" fill="${COLD_PALETTE.tertiary}"/>`);
+}
+
+function icon_negative_space_cross() {
+  return wrapSvg(`<rect x="2" y="2" width="20" height="20" rx="3" ${SA(COLD_PALETTE.primary)} stroke-width="1.8"/><rect x="7" y="3" width="10" height="18" fill="${COLD_PALETTE.primary}" opacity="0.15"/><rect x="3" y="7" width="18" height="10" fill="${COLD_PALETTE.primary}" opacity="0.15"/>`);
+}
+
+function icon_orbital() {
+  return wrapSvg(`<ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(0 12 12)" ${SA(COLD_PALETTE.primary)} stroke-width="1.3"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(60 12 12)" ${SA(COLD_PALETTE.secondary)} stroke-width="1.3"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(120 12 12)" ${SA(COLD_PALETTE.tertiary)} stroke-width="1.3"/><circle cx="12" cy="12" r="2.5" fill="${COLD_PALETTE.primary}" opacity="0.8"/>`);
+}
+
+function icon_wave_bars() {
+  const bars = [];
+  for (let i = 0; i < 9; i++) {
+    const x = 2 + i * 2.5;
+    const h = 6 + Math.sin(i * 0.8) * 5;
+    const y = 12 - h/2;
+    bars.push(`<rect x="${x}" y="${y}" width="1.8" height="${h}" rx="0.9" fill="${i%2===0?COLD_PALETTE.primary:COLD_PALETTE.secondary}" opacity="${0.3 + Math.abs(Math.sin(i*0.8))*0.6}"/>`);
+  }
+  return wrapSvg(bars.join(''));
+}
+
+function icon_triangle_mandala() {
+  return wrapSvg(
+    `<polygon points="12,3 19,17 5,17" ${SA(COLD_PALETTE.primary)} stroke-width="1.5" opacity="0.9"/>` +
+    `<polygon points="12,6 16,14 8,14" ${SA(COLD_PALETTE.secondary)} stroke-width="1.2" opacity="0.6"/>` +
+    `<polygon points="12,9 14,13 10,13" ${SA(COLD_PALETTE.tertiary)} stroke-width="1" opacity="0.4"/>`
+  );
+}
+
+function icon_dimension_arrow() {
+  return wrapSvg(`<polygon points="2,6 10,2 22,14 18,22 10,20 2,6" ${SA(COLD_PALETTE.primary)} stroke-width="1.6"/><polygon points="10,2 18,10 10,20" ${SA(COLD_PALETTE.secondary)} stroke-width="1" opacity="0.5"/>`);
+}
+
+function icon_fragmented_circle() {
+  return wrapSvg(`<path d="M12 2a10 10 0 0 1 7 3" ${SA(COLD_PALETTE.primary)} stroke-width="2"/><path d="M22 12a10 10 0 0 1-3 7" ${SA(COLD_PALETTE.secondary)} stroke-width="2"/><path d="M12 22a10 10 0 0 1-7-3" ${SA(COLD_PALETTE.tertiary)} stroke-width="1.8"/><path d="M2 12a10 10 0 0 1 3-7" ${SA(COLD_PALETTE.quaternary)} stroke-width="1.8"/>`);
+}
+
+function icon_bridge_arch() {
+  return wrapSvg(`<path d="M2 22V12C2 6.5 6.5 2 12 2s10 4.5 10 10v10" ${SA(COLD_PALETTE.primary)} stroke-width="1.8"/><line x1="2" y1="22" x2="22" y2="22" ${SA(COLD_PALETTE.dim)} stroke-width="1.5"/><line x1="6" y1="22" x2="6" y2="16" ${SA(COLD_PALETTE.dim)} stroke-width="1.2"/><line x1="18" y1="22" x2="18" y2="16" ${SA(COLD_PALETTE.dim)} stroke-width="1.2"/>`);
+}
+
+function icon_concentric_polygons() {
+  return wrapSvg(
+    `<polygon points="12,3 21,8 18,19 6,19 3,8" ${SA(COLD_PALETTE.primary)} stroke-width="1.5"/><polygon points="12,6 18,9 16,17 8,17 6,9" ${SA(COLD_PALETTE.secondary)} stroke-width="1.2" opacity="0.6"/><polygon points="12,9 15,11 14,15 10,15 9,11" ${SA(COLD_PALETTE.tertiary)} stroke-width="1" opacity="0.4"/>`
+  );
+}
+
+function icon_ribbon_twist() {
+  return wrapSvg(`<path d="M4 6c4 3 4 9 8 12s4-9 8-12" ${SA(COLD_PALETTE.primary)} stroke-width="1.8"/><path d="M4 6c4 3 6 9 8 12" ${SA(COLD_PALETTE.secondary)} stroke-width="1.3" opacity="0.6"/><path d="M12 18c2-3 4-9 8-12" ${SA(COLD_PALETTE.tertiary)} stroke-width="1.2" opacity="0.6"/>`);
+}
+
+function icon_dot_matrix() {
+  const dots = [];
+  for (let r = 0; r < 6; r++) {
+    for (let c = 0; c < 6; c++) {
+      const size = (r === 2 && c === 2) ? 1.8 : (Math.abs(r-2.5) + Math.abs(c-2.5) < 2 ? 1.2 : 0.6);
+      const opacity = (r === 2 && c === 2) ? 1 : 0.3 + (1/(Math.abs(r-2.5)+Math.abs(c-2.5)+1))*0.4;
+      dots.push(`<circle cx="${4 + c*3.5}" cy="${4 + r*3.5}" r="${size}" fill="${(r+c)%2===0?COLD_PALETTE.primary:COLD_PALETTE.secondary}" opacity="${opacity}"/>`);
+    }
+  }
+  return wrapSvg(dots.join(''));
+}
+
+function icon_galaxy_spiral() {
+  return wrapSvg(`<path d="M12 12c0-4 2-6 6-6s6 3 4 7-5 4-6 0 2-7 7-7 8 4 6 9" ${SA(COLD_PALETTE.primary)} stroke-width="1.6"/><circle cx="18" cy="6" r="2.5" fill="${COLD_PALETTE.secondary}" opacity="0.5"/>`);
+}
+
+function icon_shattered_square() {
+  return wrapSvg(`<rect x="2" y="3" width="9" height="8" rx="1" ${SA(COLD_PALETTE.primary)} stroke-width="1.3"/><rect x="13" y="2" width="9" height="10" rx="1" ${SA(COLD_PALETTE.secondary)} stroke-width="1.3" opacity="0.7"/><rect x="1" y="13" width="11" height="9" rx="1" ${SA(COLD_PALETTE.tertiary)} stroke-width="1.3" opacity="0.6"/><rect x="14" y="14" width="8" height="8" rx="1" ${SA(COLD_PALETTE.dim)} stroke-width="1.3" opacity="0.5"/>`);
+}
+
+function icon_interlocking_loops() {
+  return wrapSvg(`<path d="M7 7a5 5 0 0 1 5 5 5 5 0 0 0 5 5" ${SA(COLD_PALETTE.primary)} stroke-width="1.8"/><path d="M17 17a5 5 0 0 1-5-5 5 5 0 0 0-5-5" ${SA(COLD_PALETTE.secondary)} stroke-width="1.8"/>`);
+}
+
+function icon_mountain_range() {
+  return wrapSvg(`<polyline points="1,21 6,10 10,16 14,5 19,11 23,4 23,21" ${SA(COLD_PALETTE.primary)} stroke-width="1.8"/><polyline points="6,10 10,16 14,5" ${SA(COLD_PALETTE.secondary)} stroke-width="2.5" opacity="0.4"/>`);
+}
+
+function icon_op_art() {
+  const lines = [];
+  for (let i = 0; i < 8; i++) {
+    const y = 3 + i * 2.5;
+    const offset = Math.sin(i * 0.7) * 4;
+    lines.push(`<line x1="${4 + offset}" y1="${y}" x2="${20 - offset}" y2="${y}" ${SA(i%2===0?COLD_PALETTE.primary:COLD_PALETTE.secondary)} stroke-width="${0.8 + i*0.1}" opacity="${0.3 + i*0.08}"/>`);
+  }
+  return wrapSvg(lines.join(''));
+}
+
+function icon_liquid_drop() {
+  return wrapSvg(`<path d="M12 2C8 6 4 10 4 14c0 4.5 3.5 8 8 8s8-3.5 8-8c0-4-4-8-8-12z" ${SA(COLD_PALETTE.primary)} stroke-width="1.6"/><path d="M12 2c2 2 4 5 3 8" ${SA(COLD_PALETTE.secondary)} stroke-width="1" opacity="0.5"/>`);
+}
+
+function icon_geometric_eye() {
+  return wrapSvg(`<path d="M2 12s4-8 10-8 10 8 10 8-4 8-10 8-10-8-10-8z" ${SA(COLD_PALETTE.primary)} stroke-width="1.5"/><circle cx="12" cy="12" r="3" ${SA(COLD_PALETTE.secondary)} stroke-width="1.5"/><line x1="2" y1="12" x2="22" y2="12" ${SA(COLD_PALETTE.dim)} stroke-width="0.5" opacity="0.4"/>`);
+}
+
+function icon_pentagon_mesh() {
+  const pts = [];
+  for (let i = 0; i < 5; i++) {
+    const a = (i * 72 - 90) * Math.PI / 180;
+    pts.push(`${12 + 9 * Math.cos(a)},${12 + 9 * Math.sin(a)}`);
+  }
+  const lines = [];
+  for (let i = 0; i < 5; i++) {
+    for (let j = i+1; j < 5; j++) {
+      const [x1,y1] = pts[i].split(',');
+      const [x2,y2] = pts[j].split(',');
+      lines.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${SA(COLD_PALETTE.dim)} stroke-width="0.6" opacity="0.35"/>`);
+    }
+  }
+  lines.push(`<polygon points="${pts.join(' ')}" ${SA(COLD_PALETTE.primary)} stroke-width="1.5"/>`);
+  return wrapSvg(lines.join(''));
+}
+
+function icon_swirl() {
+  return wrapSvg(`<path d="M12 3c-5 0-9 4-9 9s4 9 9 9 7-2 8-6M12 7c-3 0-5 2-5 5s2 5 5 5" ${SA(COLD_PALETTE.primary)} stroke-width="1.6"/><circle cx="18" cy="5" r="2.5" fill="${COLD_PALETTE.secondary}" opacity="0.5"/>`);
+}
+
+function icon_zigzag_bolt() {
+  return wrapSvg(`<polyline points="13,2 3,12 10,12 6,22 21,10 14,10 18,2" ${SA(COLD_PALETTE.primary)} stroke-width="1.6"/><polyline points="13,2 3,12 10,12 6,22 21,10 14,10 18,2" ${SA(COLD_PALETTE.secondary)} stroke-width="0.8" opacity="0.3" transform="translate(0.5,0.5)"/>`);
+}
+
+function icon_nested_arcs() {
+  const arcs = [];
+  for (let i = 0; i < 5; i++) {
+    const r = 3 + i * 2;
+    arcs.push(`<path d="M${12-r} 12A${r} ${r} 0 0 1 ${12+r} 12" ${SA(i%2===0?COLD_PALETTE.primary:COLD_PALETTE.secondary)} stroke-width="${1.5 - i*0.2}" opacity="${1 - i*0.15}"/>`);
+    arcs.push(`<path d="M${12+r} 12A${r} ${r} 0 0 1 ${12-r} 12" ${SA(i%2===0?COLD_PALETTE.secondary:COLD_PALETTE.tertiary)} stroke-width="${1.5 - i*0.2}" opacity="${0.7 - i*0.12}"/>`);
+  }
+  return wrapSvg(arcs.join(''));
+}
+
+function icon_infinity_loop() {
+  return wrapSvg(`<path d="M12 8c-2.5 0-4.5 1.8-4.5 4s2 4 4.5 4 4.5-1.8 4.5-4-2-4-4.5-4zm0 0c2.5 0 4.5 1.8 4.5 4s-2 4-4.5 4-4.5-1.8-4.5-4 2-4 4.5-4z" ${SA(COLD_PALETTE.primary)} stroke-width="1.6"/>`);
+}
+
+function icon_bloom() {
+  const petals = [];
+  for (let i = 0; i < 8; i++) {
+    const a = i * 45;
+    petals.push(`<ellipse cx="12" cy="4" rx="2.2" ry="5.5" transform="rotate(${a} 12 12)" ${SA(COLD_PALETTE.primary)} stroke-width="1.2" opacity="0.8"/>`);
+  }
+  petals.push(`<circle cx="12" cy="12" r="3" fill="${COLD_PALETTE.secondary}" opacity="0.6"/>`);
+  return wrapSvg(petals.join(''));
+}
+
+function icon_crystalline() {
+  return wrapSvg(`<polygon points="12,1 17,8 23,10 17,14 19,21 12,17 5,21 7,14 1,10 7,8" ${SA(COLD_PALETTE.primary)} stroke-width="1.5"/><polygon points="12,3 16,8 21,10 16,13 18,19 12,16 6,19 8,13 3,10 8,8" ${SA(COLD_PALETTE.secondary)} stroke-width="1" opacity="0.5"/>`);
+}
+
+function icon_vortex() {
+  return wrapSvg(`<path d="M12 2C8 4 4 8 4 12s3 7 8 9c-3-1-6-5-6-9s3-8 6-9z" ${SA(COLD_PALETTE.primary)} stroke-width="1.6"/><path d="M12 2c2 2 4 5 4 10s-2 8-4 10c3-1 6-5 6-10s-3-9-6-10z" ${SA(COLD_PALETTE.secondary)} stroke-width="1.2" opacity="0.6"/>`);
+}
+
+function icon_crosshatch() {
+  const lines = [];
+  for (let i = 0; i < 6; i++) {
+    const y = 3 + i * 3.5;
+    lines.push(`<line x1="${3 + i}" y1="${y}" x2="${21 - i}" y2="${y}" ${SA(COLD_PALETTE.primary)} stroke-width="${0.6 + i*0.15}" opacity="${0.25 + i*0.12}"/>`);
+  }
+  for (let i = 0; i < 6; i++) {
+    const x = 3 + i * 3.5;
+    lines.push(`<line x1="${x}" y1="${3 + i}" x2="${x}" y2="${21 - i}" ${SA(COLD_PALETTE.secondary)} stroke-width="${0.6 + i*0.15}" opacity="${0.25 + i*0.12}"/>`);
+  }
+  return wrapSvg(lines.join(''));
+}
+
+function icon_halftone_gradient() {
+  const dots = [];
+  for (let r = 0; r < 5; r++) {
+    for (let c = 0; c < 5; c++) {
+      const size = 0.6 + (r + c) * 0.25;
+      dots.push(`<circle cx="${4 + c*4}" cy="${4 + r*4}" r="${size}" fill="${r+c>4?COLD_PALETTE.primary:COLD_PALETTE.secondary}" opacity="${0.2 + (r+c)*0.12}"/>`);
+    }
+  }
+  return wrapSvg(dots.join(''));
+}
+
+function icon_aperture() {
+  return wrapSvg(`<circle cx="12" cy="12" r="9" ${SA(COLD_PALETTE.primary)} stroke-width="1.6"/><path d="M12 3l-5 9h10l-5 9" ${SA(COLD_PALETTE.secondary)} stroke-width="1.4"/><path d="M3 12l9 5V7l-9 5z" ${SA(COLD_PALETTE.tertiary)} stroke-width="1.4"/>`);
+}
+
+function icon_wind_lines() {
+  return wrapSvg(`<path d="M2 8c3-2 6 0 8 2s4 4 7 2 5-3 5-1" ${SA(COLD_PALETTE.primary)} stroke-width="1.5"/><path d="M1 12c4-2 7 1 10 2s5 0 8-2 4-1 4 0" ${SA(COLD_PALETTE.secondary)} stroke-width="1.2" opacity="0.6"/><path d="M3 16c3-2 5 2 8 3s5-2 8-1 3 3 3 1" ${SA(COLD_PALETTE.tertiary)} stroke-width="1" opacity="0.4"/>`);
+}
+
+function icon_quartered_diamond() {
+  return wrapSvg(`<polygon points="12,2 22,12 12,22 2,12" ${SA(COLD_PALETTE.primary)} stroke-width="1.5"/><line x1="12" y1="2" x2="12" y2="22" ${SA(COLD_PALETTE.secondary)} stroke-width="1" opacity="0.5"/><line x1="2" y1="12" x2="22" y2="12" ${SA(COLD_PALETTE.secondary)} stroke-width="1" opacity="0.5"/><polygon points="12,2 22,12 12,12" fill="${COLD_PALETTE.primary}" opacity="0.12"/>`);
+}
+
+function icon_sound_wave() {
+  return wrapSvg(`<polyline points="1,15 1,9" ${SA(COLD_PALETTE.primary)} stroke-width="2"/><polyline points="5,18 5,6" ${SA(COLD_PALETTE.primary)} stroke-width="1.8" opacity="0.85"/><polyline points="9,20 9,4" ${SA(COLD_PALETTE.secondary)} stroke-width="1.6" opacity="0.7"/><polyline points="13,19 13,5" ${SA(COLD_PALETTE.tertiary)} stroke-width="1.4" opacity="0.55"/><polyline points="17,16 17,8" ${SA(COLD_PALETTE.dim)} stroke-width="1.2" opacity="0.4"/><polyline points="21,14 21,10" ${SA(COLD_PALETTE.dim)} stroke-width="1" opacity="0.25"/>`);
+}
+
+// ===== MATCHED-SILHOUETTE ARROWS (三角头→凹腰→平尾) =====
+// Silhouette matched from reference: sharp triangle tip → concave bezier waist →
+// gradually widening shaft → flat vertical tail. Solid cold-tone fills.
+
+function wrapSolidSvg(inner, vb) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${ICON_SIZE}" height="${ICON_SIZE}" viewBox="${vb || '0 0 24 24'}" fill="none">${inner}</svg>`;
+}
+
+// Colors matching reference aesthetic
+const ARROW_BLUE   = '#4874CB';  // the exact reference blue
+const ARROW_ICE    = '#6A9FD8';
+const ARROW_SLATE  = '#5B7FA8';
+const ARROW_TEAL   = '#409C98';
+const ARROW_PURPLE = '#6B5ECD';
+const ARROW_NAVY   = '#3D5F8C';
+const ARROW_STEEL  = '#7897B8';
+
+// --- #1 Classic Right (closest silhouette match to reference) ---
+// Triangle head ~22% of length, concave bezier neck, long widening shaft, flat tail
+function icon_match_arrow_right() {
+  const d = `M22.5 12 L17.5 2.5 Q16.7 9.8 16.3 9.8 L0.8 1.5 L0.8 22.5 L16.3 14.2 Q16.7 14.2 17.5 21.5 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_BLUE}"/>`);
+}
+
+function icon_match_arrow_left() {
+  const d = `M1.5 12 L6.5 2.5 Q7.3 9.8 7.7 9.8 L23.2 1.5 L23.2 22.5 L7.7 14.2 Q7.3 14.2 6.5 21.5 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_SLATE}"/>`);
+}
+
+function icon_match_arrow_up() {
+  const d = `M12 1.5 L2.5 6.5 Q9.8 7.3 9.8 7.7 L1.5 23.2 L22.5 23.2 L14.2 7.7 Q14.2 7.3 21.5 6.5 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_TEAL}"/>`);
+}
+
+function icon_match_arrow_down() {
+  const d = `M12 22.5 L2.5 17.5 Q9.8 16.7 9.8 16.3 L1.5 0.8 L22.5 0.8 L14.2 16.3 Q14.2 16.7 21.5 17.5 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_PURPLE}"/>`);
+}
+
+// --- #2 Slim Waist (narrower neck for more elegant profile) ---
+function icon_slim_match_arrow_right() {
+  const d = `M22.5 12 L17.5 1.8 Q16.7 10.2 16.3 10.5 L0.8 2 L0.8 22 L16.3 13.5 Q16.7 13.8 17.5 22.2 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_ICE}"/>`);
+}
+
+function icon_slim_match_arrow_left() {
+  const d = `M1.5 12 L6.5 1.8 Q7.3 10.2 7.7 10.5 L23.2 2 L23.2 22 L7.7 13.5 Q7.3 13.8 6.5 22.2 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_NAVY}"/>`);
+}
+
+function icon_slim_match_arrow_up() {
+  const d = `M12 1.5 L1.8 6.5 Q10.2 7.3 10.5 7.7 L2 23.2 L22 23.2 L13.5 7.7 Q13.8 7.3 22.2 6.5 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_STEEL}"/>`);
+}
+
+function icon_slim_match_arrow_down() {
+  const d = `M12 22.5 L1.8 17.5 Q10.2 16.7 10.5 16.3 L2 0.8 L22 0.8 L13.5 16.3 Q13.8 16.7 22.2 17.5 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_BLUE}"/>`);
+}
+
+// --- #3 Long Shaft (extended tail for greater reach) ---
+function icon_long_match_arrow_right() {
+  const d = `M22.5 12 L18 3 Q17.2 9.8 17 10 L0.5 3 L0.5 21 L17 14 Q17.2 14.2 18 21 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_TEAL}"/>`);
+}
+
+function icon_long_match_arrow_left() {
+  const d = `M1.5 12 L6 3 Q6.8 9.8 7 10 L23.5 3 L23.5 21 L7 14 Q6.8 14.2 6 21 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_PURPLE}"/>`);
+}
+
+// --- #4 Broad Head (wider triangle for bolder statement) ---
+function icon_broad_match_arrow_right() {
+  const d = `M22.5 12 L17 0.5 Q16.2 9.5 15.5 9.8 L0.8 1.5 L0.8 22.5 L15.5 14.2 Q16.2 14.5 17 23.5 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_SLATE}"/>`);
+}
+
+function icon_broad_match_arrow_left() {
+  const d = `M1.5 12 L7 0.5 Q7.8 9.5 8.5 9.8 L23.2 1.5 L23.2 22.5 L8.5 14.2 Q7.8 14.5 7 23.5 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_BLUE}"/>`);
+}
+
+// --- #5 Compact (shorter proportions, stocky) ---
+function icon_compact_match_arrow_right() {
+  const d = `M21 12 L17 3.5 Q16.2 9.6 16 10 L4 3 L4 21 L16 14 Q16.2 14.4 17 20.5 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_ICE}"/>`);
+}
+
+function icon_compact_match_arrow_left() {
+  const d = `M3 12 L7 3.5 Q7.8 9.6 8 10 L20 3 L20 21 L8 14 Q7.8 14.4 7 20.5 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_NAVY}"/>`);
+}
+
+// --- #6 Ultra-Thin Neck (dramatic waist pinch) ---
+function icon_thin_match_arrow_right() {
+  const d = `M22.5 12 L17.5 1.5 Q16.8 10.5 16.5 10.8 L0.8 2.5 L0.8 21.5 L16.5 13.2 Q16.8 13.5 17.5 22.5 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_STEEL}"/>`);
+}
+
+function icon_thin_match_arrow_left() {
+  const d = `M1.5 12 L6.5 1.5 Q7.2 10.5 7.5 10.8 L23.2 2.5 L23.2 21.5 L7.5 13.2 Q7.2 13.5 6.5 22.5 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_TEAL}"/>`);
+}
+
+// --- #7 Subtle Waist (gentle curve, minimal narrowing) ---
+function icon_subtle_match_arrow_right() {
+  const d = `M22.5 12 L17.5 3 Q17 9 16.5 9 L0.8 2 L0.8 22 L16.5 15 Q17 15 17.5 21 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_PURPLE}"/>`);
+}
+
+function icon_subtle_match_arrow_left() {
+  const d = `M1.5 12 L6.5 3 Q7 9 7.5 9 L23.2 2 L23.2 22 L7.5 15 Q7 15 6.5 21 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_BLUE}"/>`);
+}
+
+// --- #8 Double-Ended (triangle tips on both ends, central waist) ---
+function icon_double_match_arrow() {
+  const d = `M1.5 12 L6.5 3 Q7.2 9 7.5 9.5 L11 10.5 L11 13.5 L7.5 14.5 Q7.2 15 6.5 21 Z M22.5 12 L17.5 3 Q16.8 9 16.5 9.5 L13 10.5 L13 13.5 L16.5 14.5 Q16.8 15 17.5 21 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_SLATE}"/>`);
+}
+
+// --- #9 Tapered Tail (tail narrower than head but still flat) ---
+function icon_reverse_match_arrow_right() {
+  const d = `M22.5 12 L17.5 5 Q17 9.5 16.5 9.5 L0.8 4 L0.8 20 L16.5 14.5 Q17 14.5 17.5 19 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_ICE}"/>`);
+}
+
+// --- #10 Minimalist (barely-there waist, almost a simple wedge) ---
+function icon_minimal_match_arrow_right() {
+  const d = `M22.5 12 L17.5 3.5 Q17.2 9 17 9.2 L0.8 5 L0.8 19 L17 14.8 Q17.2 15 17.5 20.5 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_NAVY}"/>`);
+}
+
+// --- #11 Bold blocky (thick overall, architectural) ---
+function icon_bold_match_arrow_right() {
+  const d = `M22.5 12 L16.5 2 Q15.5 9.5 15 9.5 L0.8 1 L0.8 23 L15 14.5 Q15.5 14.5 16.5 22 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_TEAL}"/>`);
+}
+
+// ===== IMAGE-2 STYLE ARROWS (小三角头·非对称凹腰·长杆身) =====
+// Key traits from 图片2: smaller triangle (~38% body height at base),
+// asymmetric concave waist transition, dominant long shaft, flat tail
+
+// --- #12 Image-2 Classic (closest silhouette match to 图片2) ---
+// Small triangle tip, asymmetric top-dip waist, very long shaft
+function icon_img2_arrow_right() {
+  const d = `M22.5 12 L19 6 Q18 10.5 17.5 10 L0.8 2.5 L0.8 21.5 L17.5 14.5 Q18 14.5 19 18 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_BLUE}"/>`);
+}
+
+function icon_img2_arrow_left() {
+  const d = `M1.5 12 L5 6 Q6 10.5 6.5 10 L23.2 2.5 L23.2 21.5 L6.5 14.5 Q6 14.5 5 18 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_SLATE}"/>`);
+}
+
+function icon_img2_arrow_up() {
+  const d = `M12 1.5 L6 5 Q10.5 6 10 6.5 L2.5 23.2 L21.5 23.2 L14.5 6.5 Q14.5 6 18 5 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_TEAL}"/>`);
+}
+
+function icon_img2_arrow_down() {
+  const d = `M12 22.5 L6 19 Q10.5 18 10 17.5 L2.5 0.8 L21.5 0.8 L14.5 17.5 Q14.5 18 18 19 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_PURPLE}"/>`);
+}
+
+// --- #13 Image-2 Style Streamlined ---
+// Even more pronounced asymmetry in the waist
+function icon_img2_stream_arrow_right() {
+  const d = `M22.5 12 L19.5 5.5 Q18.2 10.2 18 10.8 L0.8 3 L0.8 21 L18 14 Q18.2 14.5 19.5 18.5 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_ICE}"/>`);
+}
+
+function icon_img2_stream_arrow_left() {
+  const d = `M1.5 12 L4.5 5.5 Q5.8 10.2 6 10.8 L23.2 3 L23.2 21 L6 14 Q5.8 14.5 4.5 18.5 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_NAVY}"/>`);
+}
+
+// --- #14 Image-2 Style Compact Triangle ---
+// Very small triangle, shaft-heavy
+function icon_img2_small_head_right() {
+  const d = `M22.5 12 L20.2 6.5 Q19.2 10.5 19 10.8 L0.8 3.5 L0.8 20.5 L19 14 Q19.2 14.5 20.2 17.5 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_STEEL}"/>`);
+}
+
+function icon_img2_small_head_left() {
+  const d = `M1.5 12 L3.8 6.5 Q4.8 10.5 5 10.8 L23.2 3.5 L23.2 20.5 L5 14 Q4.8 14.5 3.8 17.5 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_BLUE}"/>`);
+}
+
+// --- #15 Image-2 Style Wide Tail ---
+// Tail widens dramatically at the end
+function icon_img2_wide_tail_right() {
+  const d = `M22.5 12 L19 6 Q18 10.5 17.5 10.2 L0.8 1 L0.8 23 L17.5 14.5 Q18 14.5 19 18 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_TEAL}"/>`);
+}
+
+function icon_img2_wide_tail_left() {
+  const d = `M1.5 12 L5 6 Q6 10.5 6.5 10.2 L23.2 1 L23.2 23 L6.5 14.5 Q6 14.5 5 18 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_PURPLE}"/>`);
+}
+
+// --- #16 Image-2 Style Minimal Triangle ---
+// Barely-there triangle, almost just a tapered shaft
+function icon_img2_needle_right() {
+  const d = `M22.5 12 L20.8 7 Q19.8 10.5 19.5 10.8 L0.8 4 L0.8 20 L19.5 13.8 Q19.8 14.5 20.8 17 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_SLATE}"/>`);
+}
+
+function icon_img2_needle_left() {
+  const d = `M1.5 12 L3.2 7 Q4.2 10.5 4.5 10.8 L23.2 4 L23.2 20 L4.5 13.8 Q4.2 14.5 3.2 17 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_ICE}"/>`);
+}
+
+// --- #17 Image-2 Style Elegant Curve ---
+// Smoother, more flowing bezier transitions
+function icon_img2_elegant_right() {
+  const d = `M22.5 12 L19 5 Q17.8 11 17.2 10.5 L0.8 2 L0.8 22 L17.2 14.5 Q17.8 14 19 19 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_NAVY}"/>`);
+}
+
+function icon_img2_elegant_left() {
+  const d = `M1.5 12 L5 5 Q6.2 11 6.8 10.5 L23.2 2 L23.2 22 L6.8 14.5 Q6.2 14 5 19 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_STEEL}"/>`);
+}
+
+// --- #18 Image-2 Style Stocky ---
+// Shorter, chunkier version
+function icon_img2_stocky_right() {
+  const d = `M21 12 L18 6 Q17 10 16.5 10 L3 3 L3 21 L16.5 14.5 Q17 14.5 18 18 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_BLUE}"/>`);
+}
+
+function icon_img2_stocky_left() {
+  const d = `M3 12 L6 6 Q7 10 7.5 10 L21 3 L21 21 L7.5 14.5 Q7 14.5 6 18 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_TEAL}"/>`);
+}
+
+// --- #19 Image-2 Style Ultra-Long ---
+// Extreme shaft length
+function icon_img2_ultra_long_right() {
+  const d = `M22.5 12 L19.5 6.5 Q18.5 10 18 10.5 L0.2 4 L0.2 20 L18 14 Q18.5 14.5 19.5 17.5 Z`;
+  return wrapSolidSvg(`<path d="${d}" fill="${ARROW_PURPLE}"/>`);
+}
+
+// ============================================================
+// ICON CATALOG
+// ============================================================
+
+const ICONS = [
+  // Navigation — Standard
+  { id: 'arrow-right', name: 'Arrow Right', category: 'navigation', type: 'standard', gen: icon_arrow_right },
+  { id: 'arrow-left', name: 'Arrow Left', category: 'navigation', type: 'standard', gen: icon_arrow_left },
+  { id: 'arrow-up', name: 'Arrow Up', category: 'navigation', type: 'standard', gen: icon_arrow_up },
+  { id: 'arrow-down', name: 'Arrow Down', category: 'navigation', type: 'standard', gen: icon_arrow_down },
+  { id: 'chevron-right', name: 'Chevron Right', category: 'navigation', type: 'standard', gen: icon_chevron_right },
+  { id: 'chevron-down', name: 'Chevron Down', category: 'navigation', type: 'standard', gen: icon_chevron_down },
+  { id: 'home', name: 'Home', category: 'navigation', type: 'standard', gen: icon_home },
+  { id: 'menu', name: 'Menu', category: 'navigation', type: 'standard', gen: icon_menu },
+  { id: 'close', name: 'Close', category: 'navigation', type: 'standard', gen: icon_close },
+  { id: 'refresh', name: 'Refresh', category: 'navigation', type: 'standard', gen: icon_refresh },
+  { id: 'globe', name: 'Globe', category: 'navigation', type: 'standard', gen: icon_globe },
+  { id: 'link', name: 'Link', category: 'navigation', type: 'standard', gen: icon_link },
+
+  // Navigation — Creative
+  { id: 'spiral', name: 'Spiral', category: 'navigation', type: 'creative', gen: icon_spiral },
+  { id: 'dimension-arrow', name: 'Dimension Arrow', category: 'navigation', type: 'creative', gen: icon_dimension_arrow },
+  { id: 'arrow-cluster', name: 'Arrow Cluster', category: 'navigation', type: 'creative', gen: icon_arrow_cluster },
+  { id: 'radial-spokes', name: 'Radial Spokes', category: 'navigation', type: 'creative', gen: icon_radial_spokes },
+  // Matched-Silhouette Arrows (三角头→凹腰→平尾)
+  { id: 'match-arrow-right', name: 'Match Arrow →', category: 'navigation', type: 'creative', gen: icon_match_arrow_right },
+  { id: 'match-arrow-left', name: 'Match Arrow ←', category: 'navigation', type: 'creative', gen: icon_match_arrow_left },
+  { id: 'match-arrow-up', name: 'Match Arrow ↑', category: 'navigation', type: 'creative', gen: icon_match_arrow_up },
+  { id: 'match-arrow-down', name: 'Match Arrow ↓', category: 'navigation', type: 'creative', gen: icon_match_arrow_down },
+  { id: 'slim-match-arrow-right', name: 'Slim Match →', category: 'navigation', type: 'creative', gen: icon_slim_match_arrow_right },
+  { id: 'slim-match-arrow-left', name: 'Slim Match ←', category: 'navigation', type: 'creative', gen: icon_slim_match_arrow_left },
+  { id: 'slim-match-arrow-up', name: 'Slim Match ↑', category: 'navigation', type: 'creative', gen: icon_slim_match_arrow_up },
+  { id: 'slim-match-arrow-down', name: 'Slim Match ↓', category: 'navigation', type: 'creative', gen: icon_slim_match_arrow_down },
+  { id: 'long-match-arrow-right', name: 'Long Shaft →', category: 'navigation', type: 'creative', gen: icon_long_match_arrow_right },
+  { id: 'long-match-arrow-left', name: 'Long Shaft ←', category: 'navigation', type: 'creative', gen: icon_long_match_arrow_left },
+  { id: 'broad-match-arrow-right', name: 'Broad Head →', category: 'navigation', type: 'creative', gen: icon_broad_match_arrow_right },
+  { id: 'broad-match-arrow-left', name: 'Broad Head ←', category: 'navigation', type: 'creative', gen: icon_broad_match_arrow_left },
+  { id: 'compact-match-arrow-right', name: 'Compact →', category: 'navigation', type: 'creative', gen: icon_compact_match_arrow_right },
+  { id: 'compact-match-arrow-left', name: 'Compact ←', category: 'navigation', type: 'creative', gen: icon_compact_match_arrow_left },
+  { id: 'thin-match-arrow-right', name: 'Thin Neck →', category: 'navigation', type: 'creative', gen: icon_thin_match_arrow_right },
+  { id: 'thin-match-arrow-left', name: 'Thin Neck ←', category: 'navigation', type: 'creative', gen: icon_thin_match_arrow_left },
+  { id: 'subtle-match-arrow-right', name: 'Subtle Waist →', category: 'navigation', type: 'creative', gen: icon_subtle_match_arrow_right },
+  { id: 'subtle-match-arrow-left', name: 'Subtle Waist ←', category: 'navigation', type: 'creative', gen: icon_subtle_match_arrow_left },
+  { id: 'double-match-arrow', name: 'Double-Ended ↔', category: 'navigation', type: 'creative', gen: icon_double_match_arrow },
+  { id: 'reverse-match-arrow-right', name: 'Reverse Taper →', category: 'navigation', type: 'creative', gen: icon_reverse_match_arrow_right },
+  { id: 'minimal-match-arrow-right', name: 'Minimal →', category: 'navigation', type: 'creative', gen: icon_minimal_match_arrow_right },
+  { id: 'bold-match-arrow-right', name: 'Bold Block →', category: 'navigation', type: 'creative', gen: icon_bold_match_arrow_right },
+  // Image-2 Style Arrows (小三角头·非对称凹腰)
+  { id: 'img2-arrow-right', name: 'Img2 Match →', category: 'navigation', type: 'creative', gen: icon_img2_arrow_right },
+  { id: 'img2-arrow-left', name: 'Img2 Match ←', category: 'navigation', type: 'creative', gen: icon_img2_arrow_left },
+  { id: 'img2-arrow-up', name: 'Img2 Match ↑', category: 'navigation', type: 'creative', gen: icon_img2_arrow_up },
+  { id: 'img2-arrow-down', name: 'Img2 Match ↓', category: 'navigation', type: 'creative', gen: icon_img2_arrow_down },
+  { id: 'img2-stream-right', name: 'Img2 Stream →', category: 'navigation', type: 'creative', gen: icon_img2_stream_arrow_right },
+  { id: 'img2-stream-left', name: 'Img2 Stream ←', category: 'navigation', type: 'creative', gen: icon_img2_stream_arrow_left },
+  { id: 'img2-small-head-right', name: 'Img2 Small Head →', category: 'navigation', type: 'creative', gen: icon_img2_small_head_right },
+  { id: 'img2-small-head-left', name: 'Img2 Small Head ←', category: 'navigation', type: 'creative', gen: icon_img2_small_head_left },
+  { id: 'img2-wide-tail-right', name: 'Img2 Wide Tail →', category: 'navigation', type: 'creative', gen: icon_img2_wide_tail_right },
+  { id: 'img2-wide-tail-left', name: 'Img2 Wide Tail ←', category: 'navigation', type: 'creative', gen: icon_img2_wide_tail_left },
+  { id: 'img2-needle-right', name: 'Img2 Needle →', category: 'navigation', type: 'creative', gen: icon_img2_needle_right },
+  { id: 'img2-needle-left', name: 'Img2 Needle ←', category: 'navigation', type: 'creative', gen: icon_img2_needle_left },
+  { id: 'img2-elegant-right', name: 'Img2 Elegant →', category: 'navigation', type: 'creative', gen: icon_img2_elegant_right },
+  { id: 'img2-elegant-left', name: 'Img2 Elegant ←', category: 'navigation', type: 'creative', gen: icon_img2_elegant_left },
+  { id: 'img2-stocky-right', name: 'Img2 Stocky →', category: 'navigation', type: 'creative', gen: icon_img2_stocky_right },
+  { id: 'img2-stocky-left', name: 'Img2 Stocky ←', category: 'navigation', type: 'creative', gen: icon_img2_stocky_left },
+  { id: 'img2-ultra-long-right', name: 'Img2 Ultra Long →', category: 'navigation', type: 'creative', gen: icon_img2_ultra_long_right },
+
+  // Actions — Standard
+
+  // Actions — Standard
+  { id: 'plus', name: 'Plus', category: 'actions', type: 'standard', gen: icon_plus },
+  { id: 'minus', name: 'Minus', category: 'actions', type: 'standard', gen: icon_minus },
+  { id: 'check', name: 'Check', category: 'actions', type: 'standard', gen: icon_check },
+  { id: 'edit', name: 'Edit', category: 'actions', type: 'standard', gen: icon_edit },
+  { id: 'delete', name: 'Delete', category: 'actions', type: 'standard', gen: icon_delete },
+  { id: 'search', name: 'Search', category: 'actions', type: 'standard', gen: icon_search },
+  { id: 'download', name: 'Download', category: 'actions', type: 'standard', gen: icon_download },
+  { id: 'upload', name: 'Upload', category: 'actions', type: 'standard', gen: icon_upload },
+  { id: 'share', name: 'Share', category: 'actions', type: 'standard', gen: icon_share },
+  { id: 'copy', name: 'Copy', category: 'actions', type: 'standard', gen: icon_copy },
+  { id: 'save', name: 'Save', category: 'actions', type: 'standard', gen: icon_save },
+  { id: 'filter', name: 'Filter', category: 'actions', type: 'standard', gen: icon_filter },
+  { id: 'sliders', name: 'Sliders', category: 'actions', type: 'standard', gen: icon_sliders },
+  { id: 'play', name: 'Play', category: 'actions', type: 'standard', gen: icon_play },
+  { id: 'pause', name: 'Pause', category: 'actions', type: 'standard', gen: icon_pause },
+  { id: 'power', name: 'Power', category: 'actions', type: 'standard', gen: icon_power },
+
+  // Actions — Creative
+  { id: 'fragmented-circle', name: 'Fragmented Circle', category: 'actions', type: 'creative', gen: icon_fragmented_circle },
+  { id: 'echo-rings', name: 'Echo Rings', category: 'actions', type: 'creative', gen: icon_echo_rings },
+  { id: 'knot', name: 'Knot', category: 'actions', type: 'creative', gen: icon_knot },
+  { id: 'shattered-square', name: 'Shattered Square', category: 'actions', type: 'creative', gen: icon_shattered_square },
+  { id: 'interlocking-loops', name: 'Interlocking Loops', category: 'actions', type: 'creative', gen: icon_interlocking_loops },
+
+  // Communication — Standard
+  { id: 'mail', name: 'Mail', category: 'communication', type: 'standard', gen: icon_mail },
+  { id: 'chat', name: 'Chat', category: 'communication', type: 'standard', gen: icon_chat },
+  { id: 'bell', name: 'Bell', category: 'communication', type: 'standard', gen: icon_bell },
+  { id: 'phone', name: 'Phone', category: 'communication', type: 'standard', gen: icon_phone },
+
+  // Communication — Creative
+  { id: 'network-nodes', name: 'Network Nodes', category: 'communication', type: 'creative', gen: icon_network_nodes },
+  { id: 'constellation', name: 'Constellation', category: 'communication', type: 'creative', gen: icon_constellation },
+  { id: 'thread-needle', name: 'Thread & Needle', category: 'communication', type: 'creative', gen: icon_thread_needle },
+
+  // Objects — Standard
+  { id: 'user', name: 'User', category: 'objects', type: 'standard', gen: icon_user },
+  { id: 'settings', name: 'Settings', category: 'objects', type: 'standard', gen: icon_settings },
+  { id: 'lock', name: 'Lock', category: 'objects', type: 'standard', gen: icon_lock },
+  { id: 'calendar', name: 'Calendar', category: 'objects', type: 'standard', gen: icon_calendar },
+  { id: 'clock', name: 'Clock', category: 'objects', type: 'standard', gen: icon_clock },
+  { id: 'document', name: 'Document', category: 'objects', type: 'standard', gen: icon_document },
+  { id: 'folder', name: 'Folder', category: 'objects', type: 'standard', gen: icon_folder },
+  { id: 'bookmark', name: 'Bookmark', category: 'objects', type: 'standard', gen: icon_bookmark },
+  { id: 'heart', name: 'Heart', category: 'objects', type: 'standard', gen: icon_heart },
+  { id: 'star', name: 'Star', category: 'objects', type: 'standard', gen: icon_star },
+  { id: 'camera', name: 'Camera', category: 'objects', type: 'standard', gen: icon_camera },
+  { id: 'video', name: 'Video', category: 'objects', type: 'standard', gen: icon_video },
+  { id: 'music', name: 'Music', category: 'objects', type: 'standard', gen: icon_music },
+  { id: 'tag', name: 'Tag', category: 'objects', type: 'standard', gen: icon_tag },
+  { id: 'pin', name: 'Pin', category: 'objects', type: 'standard', gen: icon_pin },
+  { id: 'cart', name: 'Cart', category: 'objects', type: 'standard', gen: icon_cart },
+  { id: 'shield', name: 'Shield', category: 'objects', type: 'standard', gen: icon_shield },
+  { id: 'grid', name: 'Grid', category: 'objects', type: 'standard', gen: icon_grid },
+  { id: 'list', name: 'List', category: 'objects', type: 'standard', gen: icon_list },
+
+  // Objects — Creative
+  { id: 'dimensional-cube', name: 'Dimensional Cube', category: 'objects', type: 'creative', gen: icon_dimensional_cube },
+  { id: 'prism', name: 'Prism', category: 'objects', type: 'creative', gen: icon_prism },
+  { id: 'diamond-facets', name: 'Diamond Facets', category: 'objects', type: 'creative', gen: icon_diamond_facets },
+  { id: 'organic-blob', name: 'Organic Blob', category: 'objects', type: 'creative', gen: icon_organic_blob },
+  { id: 'droplet-split', name: 'Droplet Split', category: 'objects', type: 'creative', gen: icon_droplet_split },
+  { id: 'negative-space-cross', name: 'Negative Cross', category: 'objects', type: 'creative', gen: icon_negative_space_cross },
+  { id: 'hex-grid', name: 'Hex Grid', category: 'objects', type: 'creative', gen: icon_hex_grid },
+
+  // Tech — Standard
+  { id: 'wifi', name: 'WiFi', category: 'tech', type: 'standard', gen: icon_wifi },
+  { id: 'bluetooth', name: 'Bluetooth', category: 'tech', type: 'standard', gen: icon_bluetooth },
+  { id: 'battery', name: 'Battery', category: 'tech', type: 'standard', gen: icon_battery },
+  { id: 'cloud', name: 'Cloud', category: 'tech', type: 'standard', gen: icon_cloud },
+  { id: 'database', name: 'Database', category: 'tech', type: 'standard', gen: icon_database },
+  { id: 'code', name: 'Code', category: 'tech', type: 'standard', gen: icon_code },
+
+  // Tech — Creative
+  { id: 'staggered-bars', name: 'Staggered Bars', category: 'tech', type: 'creative', gen: icon_staggered_bars },
+  { id: 'wave-bars', name: 'Wave Bars', category: 'tech', type: 'creative', gen: icon_wave_bars },
+  { id: 'dot-matrix', name: 'Dot Matrix', category: 'tech', type: 'creative', gen: icon_dot_matrix },
+  { id: 'orbital', name: 'Orbital', category: 'tech', type: 'creative', gen: icon_orbital },
+  { id: 'quarter-circles', name: 'Quarter Circles', category: 'tech', type: 'creative', gen: icon_quarter_circles },
+
+  // Abstract/Creative — Creative only
+  { id: 'geometric-flower', name: 'Geometric Flower', category: 'abstract', type: 'creative', gen: icon_geometric_flower },
+  { id: 'wave-flow', name: 'Wave Flow', category: 'abstract', type: 'creative', gen: icon_wave_flow },
+  { id: 'abstract-ribbon', name: 'Abstract Ribbon', category: 'abstract', type: 'creative', gen: icon_abstract_ribbon },
+  { id: 'intersect-circles', name: 'Intersect Circles', category: 'abstract', type: 'creative', gen: icon_intersect_circles },
+  { id: 'arch-form', name: 'Arch Form', category: 'abstract', type: 'creative', gen: icon_arch_form },
+  { id: 'fractured-polygon', name: 'Fractured Polygon', category: 'abstract', type: 'creative', gen: icon_fractured_polygon },
+  { id: 'flowing-curve', name: 'Flowing Curve', category: 'abstract', type: 'creative', gen: icon_flowing_curve },
+  { id: 'overlap-squares', name: 'Overlap Squares', category: 'abstract', type: 'creative', gen: icon_overlap_squares },
+  { id: 'stepped-pyramid', name: 'Stepped Pyramid', category: 'abstract', type: 'creative', gen: icon_stepped_pyramid },
+  { id: 'moebius', name: 'Möbius', category: 'abstract', type: 'creative', gen: icon_moebius },
+  { id: 'triangle-mandala', name: 'Triangle Mandala', category: 'abstract', type: 'creative', gen: icon_triangle_mandala },
+  { id: 'bridge-arch', name: 'Bridge Arch', category: 'abstract', type: 'creative', gen: icon_bridge_arch },
+  { id: 'concentric-polygons', name: 'Concentric Polygons', category: 'abstract', type: 'creative', gen: icon_concentric_polygons },
+  { id: 'ribbon-twist', name: 'Ribbon Twist', category: 'abstract', type: 'creative', gen: icon_ribbon_twist },
+  { id: 'galaxy-spiral', name: 'Galaxy Spiral', category: 'abstract', type: 'creative', gen: icon_galaxy_spiral },
+  { id: 'mountain-range', name: 'Mountain Range', category: 'abstract', type: 'creative', gen: icon_mountain_range },
+  { id: 'op-art', name: 'Op Art Lines', category: 'abstract', type: 'creative', gen: icon_op_art },
+  { id: 'orbital', name: 'Orbital', category: 'abstract', type: 'creative', gen: icon_orbital },
+  { id: 'liquid-drop', name: 'Liquid Drop', category: 'abstract', type: 'creative', gen: icon_liquid_drop },
+  { id: 'geometric-eye', name: 'Geometric Eye', category: 'abstract', type: 'creative', gen: icon_geometric_eye },
+  { id: 'pentagon-mesh', name: 'Pentagon Mesh', category: 'abstract', type: 'creative', gen: icon_pentagon_mesh },
+  { id: 'swirl', name: 'Swirl', category: 'abstract', type: 'creative', gen: icon_swirl },
+  { id: 'zigzag-bolt', name: 'Zigzag Bolt', category: 'abstract', type: 'creative', gen: icon_zigzag_bolt },
+  { id: 'nested-arcs', name: 'Nested Arcs', category: 'abstract', type: 'creative', gen: icon_nested_arcs },
+  { id: 'infinity-loop', name: 'Infinity Loop', category: 'abstract', type: 'creative', gen: icon_infinity_loop },
+  { id: 'bloom', name: 'Bloom', category: 'abstract', type: 'creative', gen: icon_bloom },
+  { id: 'crystalline', name: 'Crystalline', category: 'abstract', type: 'creative', gen: icon_crystalline },
+  { id: 'vortex', name: 'Vortex', category: 'abstract', type: 'creative', gen: icon_vortex },
+  { id: 'crosshatch', name: 'Crosshatch', category: 'abstract', type: 'creative', gen: icon_crosshatch },
+  { id: 'halftone-gradient', name: 'Halftone Gradient', category: 'abstract', type: 'creative', gen: icon_halftone_gradient },
+  { id: 'aperture', name: 'Aperture', category: 'abstract', type: 'creative', gen: icon_aperture },
+  { id: 'wind-lines', name: 'Wind Lines', category: 'abstract', type: 'creative', gen: icon_wind_lines },
+  { id: 'quartered-diamond', name: 'Quartered Diamond', category: 'abstract', type: 'creative', gen: icon_quartered_diamond },
+  { id: 'sound-wave', name: 'Sound Wave', category: 'abstract', type: 'creative', gen: icon_sound_wave },
+];
+
+// Category metadata
+const CATEGORIES = {
+  navigation: { name: 'Navigation', icon: '↗' },
+  actions: { name: 'Actions', icon: '✦' },
+  communication: { name: 'Communication', icon: '◈' },
+  objects: { name: 'Objects', icon: '◆' },
+  tech: { name: 'Technology', icon: '◉' },
+  abstract: { name: 'Abstract', icon: '◇' },
+};
+
+// Deduplicate (orbital appears in both tech and abstract)
+const seen = new Set();
+const DEDUPED_ICONS = ICONS.filter(icon => {
+  const key = icon.id + icon.category;
+  if (seen.has(key)) return false;
+  seen.add(key);
+  return true;
+});
+
+// ============================================================
+// APPLICATION STATE
+// ============================================================
+
+const state = {
+  activeCategories: new Set(Object.keys(CATEGORIES)),
+  activeType: 'all',
+  searchQuery: '',
+  selectedIcons: new Set(),
+  filteredIcons: [],
+};
+
+// ============================================================
+// DOM REFERENCES
+// ============================================================
+
+const $iconGrid = document.getElementById('iconGrid');
+const $categoryList = document.getElementById('categoryList');
+const $typeFilter = document.getElementById('typeFilter');
+const $searchInput = document.getElementById('searchInput');
+const $shownCount = document.getElementById('shownCount');
+const $selectedCount = document.getElementById('selectedCount');
+const $exportModal = document.getElementById('exportModal');
+const $exportCount = document.getElementById('exportCount');
+const $exportPath = document.getElementById('exportPath');
+const $exportPrefix = document.getElementById('exportPrefix');
+const $toastContainer = document.getElementById('toastContainer');
+
+// ============================================================
+// RENDER FUNCTIONS
+// ============================================================
+
+function getFilteredIcons() {
+  return DEDUPED_ICONS.filter(icon => {
+    if (!state.activeCategories.has(icon.category)) return false;
+    if (state.activeType !== 'all' && icon.type !== state.activeType) return false;
+    if (state.searchQuery) {
+      const q = state.searchQuery.toLowerCase();
+      return icon.name.toLowerCase().includes(q) ||
+             icon.category.toLowerCase().includes(q) ||
+             icon.id.toLowerCase().includes(q);
+    }
+    return true;
+  });
+}
+
+function renderCategories() {
+  $categoryList.innerHTML = '';
+  for (const [key, cat] of Object.entries(CATEGORIES)) {
+    const count = DEDUPED_ICONS.filter(i => i.category === key).length;
+    const active = state.activeCategories.has(key);
+    const div = document.createElement('div');
+    div.className = 'category-item' + (active ? ' active' : '');
+    div.innerHTML = `
+      <div class="category-checkbox">
+        <svg viewBox="0 0 12 12"><polyline points="2 6 5 9 10 3" fill="none" stroke="#fff" stroke-width="2"/></svg>
+      </div>
+      <span>${cat.icon} ${cat.name}</span>
+      <span class="category-count">${count}</span>
+    `;
+    div.addEventListener('click', () => toggleCategory(key));
+    $categoryList.appendChild(div);
+  }
+}
+
+function renderIconGrid() {
+  const icons = getFilteredIcons();
+  state.filteredIcons = icons;
+  $shownCount.textContent = icons.length;
+
+  if (icons.length === 0) {
+    $iconGrid.innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 64 64" fill="none"><rect x="8" y="8" width="48" height="48" rx="8" stroke="currentColor" stroke-width="2"/><circle cx="28" cy="28" r="8" stroke="currentColor" stroke-width="2"/><path d="m48 48-8-8" stroke="currentColor" stroke-width="2"/></svg>
+        <h3>No icons found</h3>
+        <p>Try adjusting your filters or search query</p>
+      </div>
+    `;
+    return;
+  }
+
+  $iconGrid.innerHTML = icons.map(icon => {
+    const sel = state.selectedIcons.has(icon.id);
+    return `
+      <div class="icon-card type-${icon.type}${sel ? ' selected' : ''}"
+           data-icon-id="${icon.id}"
+           onclick="toggleSelectIcon('${icon.id}', event)"
+           title="${icon.name} (${icon.type})">
+        <div class="select-indicator"></div>
+        <span class="icon-type-badge badge-${icon.type}">${icon.type === 'creative' ? 'CRE' : 'STD'}</span>
+        <div class="icon-preview">${icon.gen()}</div>
+        <span class="icon-name">${icon.name}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateSelectionCount() {
+  $selectedCount.textContent = state.selectedIcons.size;
+}
+
+// ============================================================
+// EVENT HANDLERS
+// ============================================================
+
+function toggleCategory(key) {
+  if (state.activeCategories.has(key)) {
+    if (state.activeCategories.size > 1) {
+      state.activeCategories.delete(key);
+    }
+  } else {
+    state.activeCategories.add(key);
+  }
+  renderCategories();
+  renderIconGrid();
+  updateSelectionCount();
+}
+
+function toggleSelectIcon(id, event) {
+  if (state.selectedIcons.has(id)) {
+    state.selectedIcons.delete(id);
+  } else {
+    state.selectedIcons.add(id);
+  }
+  // Update just the card
+  const card = document.querySelector(`[data-icon-id="${id}"]`);
+  if (card) {
+    card.classList.toggle('selected', state.selectedIcons.has(id));
+  }
+  updateSelectionCount();
+}
+
+// Type filter
+$typeFilter.addEventListener('click', (e) => {
+  const chip = e.target.closest('.type-chip');
+  if (!chip) return;
+  $typeFilter.querySelectorAll('.type-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  state.activeType = chip.dataset.type;
+  renderIconGrid();
+  updateSelectionCount();
+});
+
+// Search
+let searchTimeout;
+$searchInput.addEventListener('input', () => {
+  clearTimeout(searchTimeout);
+  searchTimeout = setTimeout(() => {
+    state.searchQuery = $searchInput.value.trim();
+    renderIconGrid();
+    updateSelectionCount();
+  }, 150);
+});
+
+// Select all / deselect all
+document.getElementById('btnSelectAll').addEventListener('click', () => {
+  state.filteredIcons.forEach(icon => state.selectedIcons.add(icon.id));
+  renderIconGrid();
+  updateSelectionCount();
+  showToast(`Selected ${state.selectedIcons.size} icons`, 'info');
+});
+
+document.getElementById('btnDeselectAll').addEventListener('click', () => {
+  state.selectedIcons.clear();
+  renderIconGrid();
+  updateSelectionCount();
+  showToast('Selection cleared', 'info');
+});
+
+// Export button
+document.getElementById('btnExport').addEventListener('click', () => {
+  if (state.selectedIcons.size === 0) {
+    showToast('Please select at least one icon first', 'error');
+    return;
+  }
+  $exportCount.textContent = `${state.selectedIcons.size} icon${state.selectedIcons.size > 1 ? 's' : ''}`;
+  $exportModal.classList.add('open');
+});
+
+// Modal close
+document.getElementById('btnModalCancel').addEventListener('click', () => {
+  $exportModal.classList.remove('open');
+});
+
+$exportModal.addEventListener('click', (e) => {
+  if (e.target === $exportModal) $exportModal.classList.remove('open');
+});
+
+// Modal export
+document.getElementById('btnModalExport').addEventListener('click', async () => {
+  const prefix = $exportPrefix.value.trim() || 'icon-';
+  const selectedIcons = DEDUPED_ICONS.filter(i => state.selectedIcons.has(i.id));
+
+  $exportModal.classList.remove('open');
+
+  try {
+    // Try File System Access API first
+    if ('showDirectoryPicker' in window) {
+      const dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+      let saved = 0;
+      for (const icon of selectedIcons) {
+        const svgContent = icon.gen();
+        const fileName = `${prefix}${icon.id}.svg`;
+        try {
+          const fileHandle = await dirHandle.getFileHandle(fileName, { create: true });
+          const writable = await fileHandle.createWritable();
+          await writable.write(svgContent);
+          await writable.close();
+          saved++;
+        } catch (err) {
+          console.error(`Failed to save ${fileName}:`, err);
+        }
+      }
+      showToast(`✅ Saved ${saved} SVG files to selected folder`, 'success');
+    } else {
+      // Fallback: download each with delay
+      let downloaded = 0;
+      for (const icon of selectedIcons) {
+        const svgContent = icon.gen();
+        const blob = new Blob([svgContent], { type: 'image/svg+xml' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${prefix}${icon.id}.svg`;
+        a.click();
+        URL.revokeObjectURL(url);
+        downloaded++;
+        await new Promise(r => setTimeout(r, 300));
+      }
+      showToast(`⬇ Downloaded ${downloaded} SVG files`, 'success');
+    }
+  } catch (err) {
+    if (err.name !== 'AbortError') {
+      showToast(`Export failed: ${err.message}`, 'error');
+    }
+  }
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'a') {
+    if (document.activeElement === $searchInput) return;
+    e.preventDefault();
+    state.filteredIcons.forEach(icon => state.selectedIcons.add(icon.id));
+    renderIconGrid();
+    updateSelectionCount();
+  }
+  if (e.key === 'Escape') {
+    $exportModal.classList.remove('open');
+  }
+});
+
+// ============================================================
+// TOAST
+// ============================================================
+
+function showToast(message, type) {
+  const toast = document.createElement('div');
+  toast.className = `toast toast-${type}`;
+  toast.textContent = message;
+  $toastContainer.appendChild(toast);
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    toast.style.transition = 'opacity 0.3s';
+    setTimeout(() => toast.remove(), 300);
+  }, 2500);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+
+function init() {
+  renderCategories();
+  renderIconGrid();
+  updateSelectionCount();
+}
+
+init();
+
+console.log('%c🧊 IconForge %cReady %c— %c' +
+  DEDUPED_ICONS.length + ' icons %c(%c' +
+  DEDUPED_ICONS.filter(i => i.type === 'standard').length + ' standard%c + %c' +
+  DEDUPED_ICONS.filter(i => i.type === 'creative').length + ' creative%c)',
+  'color:#5b7fff;font-size:1.2em;', 'color:#9da4c0;',
+  'color:#6b7196;', 'color:#e8eaf0;font-weight:bold;',
+  'color:#6b7db3;', 'color:#7c5ce7;', 'color:#6b7196;',
+  'color:#7c5ce7;', 'color:#6b7196;');
+
+const stdPct = Math.round(DEDUPED_ICONS.filter(i => i.type === 'standard').length / DEDUPED_ICONS.length * 100);
+const crePct = Math.round(DEDUPED_ICONS.filter(i => i.type === 'creative').length / DEDUPED_ICONS.length * 100);
+console.log(`%c📊 Split: ${stdPct}% standard · ${crePct}% creative`, 'color:#3db8b0;');
+</script>
+
+</body>
+</html>
